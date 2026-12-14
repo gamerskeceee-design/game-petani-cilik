@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petani Cilik - Game Edukasi Anak TK</title>
+    
+    <!-- Google Fonts: Fredoka untuk huruf bulat ramah anak TK -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Pengaturan Dasar & Font Ramah Anak */
+        * {
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #87CEEB 0%, #BFEFFF 60%, #98FB98 60%, #7CCD7C 100%);
+            height: 100vh;
+            width: 100vw;
+            touch-action: manipulation;
+        }
+
+        /* Animasi Latar Belakang Alam */
+        @keyframes floatCloud {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(calc(100vw + 150px)); }
+        }
+
+        @keyframes pulseSun {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.06) rotate(4deg); }
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(18deg); }
+            75% { transform: rotate(-12deg); }
+        }
+
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes shakeGentle {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px) rotate(-3deg); }
+            75% { transform: translateX(8px) rotate(3deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.4); opacity: 0; }
+            70% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .cloud-1 { animation: floatCloud 38s linear infinite; }
+        .cloud-2 { animation: floatCloud 52s linear infinite; animation-delay: -18s; }
+        .cloud-3 { animation: floatCloud 45s linear infinite; animation-delay: -30s; }
+        .sun-anim { animation: pulseSun 4s ease-in-out infinite; transform-origin: center; }
+        .sway-anim { animation: sway 3s ease-in-out infinite; transform-origin: bottom center; }
+        .wave-anim { animation: waveHand 1.8s ease-in-out infinite; transform-origin: 70% 80%; }
+        .bounce-idle { animation: bounceSoft 2.2s ease-in-out infinite; }
+        .shake-gentle { animation: shakeGentle 0.4s ease-in-out; }
+        .pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        /* Tombol Taktil Ramah Anak (3D Chunky Button) */
+        .kid-btn {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        .kid-btn:active {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .kid-card {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+        }
+        .kid-card:hover {
+            transform: translateY(-4px);
+        }
+        .kid-card:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* Canvas Panen Sayur */
+        #harvestCanvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Konfeti Perayaan */
+        .confetti-piece {
+            position: fixed;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            pointer-events: none;
+            z-index: 100;
+            animation: confettiFall 2.5s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg) scale(0.6); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between overflow-hidden">
+
+    <!-- ==================== LATAR BELAKANG DEKORATIF (AWAN, MATAHARI, BUKIT) ==================== -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Matahari Tersenyum -->
+        <div class="absolute top-3 right-16 sm:right-24 w-20 h-20 sm:w-28 sm:h-28 sun-anim">
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <!-- Sinar Matahari -->
+                <g fill="#FFD54F">
+                    <circle cx="60" cy="60" r="46" opacity="0.4"/>
+                    <polygon points="60,2 67,18 53,18"/>
+                    <polygon points="60,118 67,102 53,102"/>
+                    <polygon points="2,60 18,67 18,53"/>
+                    <polygon points="118,60 102,67 102,53"/>
+                    <polygon points="19,19 34,26 26,34"/>
+                    <polygon points="101,101 86,94 94,86"/>
+                    <polygon points="101,19 94,34 86,26"/>
+                    <polygon points="19,101 26,86 34,94"/>
+                </g>
+                <!-- Wajah Matahari -->
+                <circle cx="60" cy="60" r="36" fill="#FFCA28" stroke="#FFA000" stroke-width="3"/>
+                <!-- Mata -->
+                <circle cx="48" cy="54" r="4" fill="#4E342E"/>
+                <circle cx="72" cy="54" r="4" fill="#4E342E"/>
+                <circle cx="49" cy="52.5" r="1.5" fill="#FFFFFF"/>
+                <circle cx="73" cy="52.5" r="1.5" fill="#FFFFFF"/>
+                <!-- Pipi Merona -->
+                <ellipse cx="42" cy="63" rx="5" ry="3" fill="#FF8A65" opacity="0.7"/>
+                <ellipse cx="78" cy="63" rx="5" ry="3" fill="#FF8A65" opacity="0.7"/>
+                <!-- Senyum -->
+                <path d="M 48 66 Q 60 77 72 66" fill="none" stroke="#4E342E" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Awan Kartun -->
+        <div class="absolute top-6 left-0 cloud-1 opacity-90">
+            <svg width="130" height="60" viewBox="0 0 130 60">
+                <path d="M25,50 L105,50 C118,50 125,40 122,30 C120,20 108,15 98,18 C92,5 72,2 60,12 C48,4 30,10 28,24 C15,24 8,33 10,42 C12,48 18,50 25,50 Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+        <div class="absolute top-20 left-0 cloud-2 opacity-80">
+            <svg width="100" height="48" viewBox="0 0 130 60">
+                <path d="M25,50 L105,50 C118,50 125,40 122,30 C120,20 108,15 98,18 C92,5 72,2 60,12 C48,4 30,10 28,24 C15,24 8,33 10,42 C12,48 18,50 25,50 Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+
+        <!-- Bukit Hijau Latar -->
+        <svg class="absolute bottom-0 w-full h-44 sm:h-56" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="#81C784" d="M0,160 C320,60 520,220 840,140 C1120,70 1300,150 1440,110 L1440,320 L0,320 Z"></path>
+            <path fill="#66BB6A" d="M0,210 C380,150 680,270 1080,190 C1280,150 1380,200 1440,190 L1440,320 L0,320 Z"></path>
+        </svg>
+
+        <!-- Pagar Kayu & Tanaman Dekoratif di Bawah -->
+        <div class="hidden sm:flex absolute bottom-2 left-6 gap-2 opacity-90">
+            <div class="w-4 h-14 bg-amber-600 rounded-t-lg border-2 border-amber-800"></div>
+            <div class="w-4 h-14 bg-amber-600 rounded-t-lg border-2 border-amber-800"></div>
+            <div class="w-4 h-14 bg-amber-600 rounded-t-lg border-2 border-amber-800"></div>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER GLOBAL (TOMBOL RUMAH, BINTANG, SUARA) ==================== -->
+    <header class="relative z-30 flex items-center justify-between px-3 py-2 sm:px-6 sm:py-3">
+        <!-- Kiri: Tombol Kembali ke Beranda -->
+        <div class="flex items-center gap-2">
+            <button id="btnHome" onclick="goHome()" class="hidden kid-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-4 border-white rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2 font-bold text-base sm:text-lg">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10"/>
+                </svg>
+                <span class="hidden sm:inline">Menu</span>
+            </button>
+        </div>
+
+        <!-- Tengah: Penghitung Bintang Total -->
+        <div class="bg-white/95 border-4 border-amber-300 rounded-full px-4 py-1.5 sm:px-6 sm:py-2 shadow-md flex items-center gap-2">
+            <span class="text-2xl sm:text-3xl">⭐</span>
+            <span id="totalStarsDisplay" class="text-xl sm:text-2xl font-bold text-amber-600">0</span>
+        </div>
+
+        <!-- Kanan: Tombol Ulangi Suara & Mute/Unmute -->
+        <div class="flex items-center gap-2">
+            <button id="btnSpeak" onclick="repeatInstruction()" title="Dengar Suara" class="kid-btn bg-sky-400 hover:bg-sky-300 text-white border-4 border-white rounded-2xl p-2 sm:p-2.5">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+            </button>
+            <button id="btnMute" onclick="toggleMute()" title="Matikan/Nyalakan Suara" class="kid-btn bg-emerald-500 hover:bg-emerald-400 text-white border-4 border-white rounded-2xl p-2 sm:p-2.5">
+                <!-- Ikon Suara Nyala -->
+                <svg id="iconSoundOn" class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                </svg>
+                <!-- Ikon Suara Mati -->
+                <svg id="iconSoundOff" class="hidden w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== AREA KONTEN UTAMA ==================== -->
+    <main class="relative z-20 flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-3 pb-3 overflow-hidden">
+
+        <!-- ==================== 1. LAYAR MENU UTAMA ==================== -->
+        <section id="screenMenu" class="w-full h-full flex flex-col items-center justify-center gap-3 sm:gap-5">
+            <!-- Maskot Pak Petani & Judul -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-center">
+                <!-- Karakter Kartun Pak Petani Melambai -->
+                <div class="w-24 h-24 sm:w-32 sm:h-32 bounce-idle">
+                    <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-lg">
+                        <!-- Badan Baju Kodok Biru -->
+                        <rect x="44" y="82" width="52" height="44" rx="18" fill="#42A5F5" stroke="#1E88E5" stroke-width="3"/>
+                        <!-- Kemeja Kotak Kuning -->
+                        <path d="M48 84 L92 84 L92 100 L48 100 Z" fill="#FFEE58"/>
+                        <rect x="52" y="84" width="8" height="22" rx="3" fill="#1E88E5"/>
+                        <rect x="80" y="84" width="8" height="22" rx="3" fill="#1E88E5"/>
+                        <circle cx="56" cy="100" r="3" fill="#FFD54F"/>
+                        <circle cx="84" cy="100" r="3" fill="#FFD54F"/>
+                        <!-- Tangan Melambai -->
+                        <g class="wave-anim">
+                            <path d="M94 90 Q116 74 118 56" stroke="#FFEE58" stroke-width="12" stroke-linecap="round" fill="none"/>
+                            <circle cx="118" cy="54" r="8" fill="#FFCCBC"/>
+                        </g>
+                        <!-- Tangan Kiri -->
+                        <path d="M46 90 Q28 102 32 116" stroke="#FFEE58" stroke-width="12" stroke-linecap="round" fill="none"/>
+                        <circle cx="32" cy="116" r="8" fill="#FFCCBC"/>
+                        <!-- Kepala -->
+                        <circle cx="70" cy="58" r="26" fill="#FFCCBC" stroke="#E6A895" stroke-width="2.5"/>
+                        <!-- Mata -->
+                        <circle cx="60" cy="56" r="3.5" fill="#3E2723"/>
+                        <circle cx="80" cy="56" r="3.5" fill="#3E2723"/>
+                        <circle cx="61" cy="54.5" r="1.2" fill="#FFF"/>
+                        <circle cx="81" cy="54.5" r="1.2" fill="#FFF"/>
+                        <!-- Pipi & Senyum -->
+                        <circle cx="53" cy="63" r="4" fill="#FF8A65" opacity="0.6"/>
+                        <circle cx="87" cy="63" r="4" fill="#FF8A65" opacity="0.6"/>
+                        <path d="M60 66 Q70 76 80 66" stroke="#3E2723" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <!-- Topi Jerami Petani -->
+                        <ellipse cx="70" cy="36" rx="44" ry="11" fill="#FBC02D" stroke="#F57F17" stroke-width="3"/>
+                        <path d="M44 36 C44 14 96 14 96 36 Z" fill="#FDD835" stroke="#F57F17" stroke-width="3"/>
+                        <rect x="45" y="29" width="50" height="6" rx="2" fill="#E53935"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <h1 class="text-4xl sm:text-6xl font-bold text-amber-900 tracking-wide drop-shadow-[0_4px_0_rgba(255,255,255,0.95)]">
+                        Petani Cilik
+                    </h1>
+                    <p class="text-base sm:text-xl font-semibold text-emerald-900 bg-white/80 rounded-full px-4 py-1 mt-1 inline-block shadow-sm">
+                        ayo bermain & belajar di kebun!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3 Kartu Pilihan Game Besar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 w-full max-w-4xl px-2">
+                
+                <!-- Kartu 1: Labirin Kebun -->
+                <div onclick="startGame('maze')" class="kid-card cursor-pointer bg-amber-100 border-4 border-amber-400 rounded-3xl p-4 sm:p-5 flex sm:flex-col items-center justify-between sm:justify-center gap-3 text-center">
+                    <div class="w-16 h-16 sm:w-28 sm:h-28 bg-amber-200 rounded-2xl flex items-center justify-center p-2 shrink-0 border-2 border-amber-300">
+                        <!-- Ikon SVG Labirin & Wortel -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <rect x="10" y="10" width="80" height="80" rx="14" fill="#8BC34A"/>
+                            <path d="M25 80 L25 45 L55 45 L55 25 L78 25" stroke="#D7CCC8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            <!-- Wortel di Ujung -->
+                            <path d="M72 28 L84 16 L88 22 Z" fill="#FF7043"/>
+                            <circle cx="86" cy="14" r="4" fill="#43A047"/>
+                            <!-- Petani Kecil di Awal -->
+                            <circle cx="25" cy="76" r="9" fill="#FFCCBC"/>
+                            <ellipse cx="25" cy="69" rx="13" ry="4" fill="#FDD835"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 sm:flex-initial text-left sm:text-center">
+                        <h2 class="text-xl sm:text-2xl font-bold text-amber-900">Labirin Kebun</h2>
+                        <p class="text-xs sm:text-sm text-amber-800 font-medium">antar petani ke kebun</p>
+                    </div>
+                    <button class="kid-btn bg-amber-500 text-white font-bold text-base sm:text-xl px-5 py-2 sm:w-full rounded-2xl border-2 border-white">
+                        Main
+                    </button>
+                </div>
+
+                <!-- Kartu 2: Panen Sayur -->
+                <div onclick="startGame('harvest')" class="kid-card cursor-pointer bg-emerald-100 border-4 border-emerald-400 rounded-3xl p-4 sm:p-5 flex sm:flex-col items-center justify-between sm:justify-center gap-3 text-center">
+                    <div class="w-16 h-16 sm:w-28 sm:h-28 bg-emerald-200 rounded-2xl flex items-center justify-center p-2 shrink-0 border-2 border-emerald-300">
+                        <!-- Ikon SVG Keranjang & Sayuran -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <!-- Tomat -->
+                            <circle cx="34" cy="34" r="13" fill="#EF5350"/>
+                            <path d="M30 22 L34 26 L38 22" stroke="#2E7D32" stroke-width="3" fill="none"/>
+                            <!-- Wortel -->
+                            <path d="M58 20 L74 44 L54 40 Z" fill="#FF7043"/>
+                            <path d="M62 18 L66 12 M66 20 L72 15" stroke="#43A047" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Keranjang -->
+                            <path d="M20 55 L80 55 L72 86 L28 86 Z" fill="#A1887F" stroke="#5D4037" stroke-width="3" stroke-linejoin="round"/>
+                            <line x1="24" y1="68" x2="76" y2="68" stroke="#5D4037" stroke-width="2.5"/>
+                            <line x1="40" y1="55" x2="42" y2="86" stroke="#5D4037" stroke-width="2.5"/>
+                            <line x1="60" y1="55" x2="58" y2="86" stroke="#5D4037" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 sm:flex-initial text-left sm:text-center">
+                        <h2 class="text-xl sm:text-2xl font-bold text-emerald-900">Panen Sayur</h2>
+                        <p class="text-xs sm:text-sm text-emerald-800 font-medium">tangkap sayur segar</p>
+                    </div>
+                    <button class="kid-btn bg-emerald-500 text-white font-bold text-base sm:text-xl px-5 py-2 sm:w-full rounded-2xl border-2 border-white">
+                        Main
+                    </button>
+                </div>
+
+                <!-- Kartu 3: Susun Kata -->
+                <div onclick="startGame('words')" class="kid-card cursor-pointer bg-sky-100 border-4 border-sky-400 rounded-3xl p-4 sm:p-5 flex sm:flex-col items-center justify-between sm:justify-center gap-3 text-center">
+                    <div class="w-16 h-16 sm:w-28 sm:h-28 bg-sky-200 rounded-2xl flex items-center justify-center p-2 shrink-0 border-2 border-sky-300">
+                        <!-- Ikon SVG Balok Huruf Kecil -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <rect x="12" y="22" width="36" height="36" rx="9" fill="#FFCA28" stroke="#F57F17" stroke-width="3"/>
+                            <text x="30" y="47" font-size="24" font-weight="bold" fill="#4E342E" text-anchor="middle">p</text>
+                            <rect x="52" y="16" width="36" height="36" rx="9" fill="#FF7043" stroke="#D84315" stroke-width="3"/>
+                            <text x="70" y="41" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">a</text>
+                            <rect x="22" y="56" width="36" height="36" rx="9" fill="#66BB6A" stroke="#2E7D32" stroke-width="3"/>
+                            <text x="40" y="81" font-size="24" font-weight="bold" fill="#FFFFFF" text-anchor="middle">d</text>
+                            <rect x="60" y="54" width="30" height="30" rx="8" fill="#AB47BC" stroke="#6A1B9A" stroke-width="3"/>
+                            <text x="75" y="75" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">i</text>
+                        </svg>
+                    </div>
+                    <div class="flex-1 sm:flex-initial text-left sm:text-center">
+                        <h2 class="text-xl sm:text-2xl font-bold text-sky-900">Susun Kata</h2>
+                        <p class="text-xs sm:text-sm text-sky-800 font-medium">belajar huruf kecil</p>
+                    </div>
+                    <button class="kid-btn bg-sky-500 text-white font-bold text-base sm:text-xl px-5 py-2 sm:w-full rounded-2xl border-2 border-white">
+                        Main
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== 2. MODE 1: LABIRIN KEBUN ==================== -->
+        <section id="screenMaze" class="hidden w-full h-full flex flex-col items-center justify-between py-1">
+            <!-- Header Level -->
+            <div class="bg-white/95 border-4 border-amber-400 rounded-full px-5 py-1.5 shadow-sm flex items-center gap-3">
+                <span class="text-lg sm:text-xl font-bold text-amber-900">Labirin Kebun</span>
+                <span id="mazeLevelBadge" class="bg-amber-400 text-amber-950 font-bold px-3 py-0.5 rounded-full text-sm sm:text-base">
+                    Level 1
+                </span>
+            </div>
+
+            <!-- Area Papan Labirin -->
+            <div class="flex-1 flex items-center justify-center w-full my-2">
+                <div id="mazeGridContainer" class="bg-emerald-600 p-2.5 sm:p-3.5 rounded-3xl border-4 border-white shadow-xl grid gap-1.5 sm:gap-2 aspect-square max-h-[52vh] sm:max-h-[56vh] w-auto">
+                    <!-- Petak Labirin di-render lewat JS -->
+                </div>
+            </div>
+
+            <!-- Kontrol Tombol Panah Besar Ramah Balita -->
+            <div class="flex flex-col items-center gap-1.5 pb-1">
+                <button onclick="moveFarmer(0, -1)" aria-label="Atas" class="kid-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-4 border-white rounded-2xl w-16 h-14 sm:w-20 sm:h-16 flex items-center justify-center">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                </button>
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button onclick="moveFarmer(-1, 0)" aria-label="Kiri" class="kid-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-4 border-white rounded-2xl w-16 h-14 sm:w-20 sm:h-16 flex items-center justify-center">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button onclick="moveFarmer(0, 1)" aria-label="Bawah" class="kid-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-4 border-white rounded-2xl w-16 h-14 sm:w-20 sm:h-16 flex items-center justify-center">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <button onclick="moveFarmer(1, 0)" aria-label="Kanan" class="kid-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-4 border-white rounded-2xl w-16 h-14 sm:w-20 sm:h-16 flex items-center justify-center">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. MODE 2: PANEN SAYUR ==================== -->
+        <section id="screenHarvest" class="hidden w-full h-full flex flex-col items-center justify-between py-1">
+            <!-- Bar Target Panen -->
+            <div class="bg-white/95 border-4 border-emerald-400 rounded-full px-4 py-1.5 shadow-sm flex items-center gap-3">
+                <span class="text-base sm:text-xl font-bold text-emerald-900">Panen Sayur:</span>
+                <div class="w-32 sm:w-48 h-5 bg-emerald-100 rounded-full overflow-hidden border-2 border-emerald-300">
+                    <div id="harvestProgressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+                <span id="harvestCountText" class="text-base sm:text-xl font-bold text-emerald-700">0 / 10</span>
+            </div>
+
+            <!-- Area Permainan Canvas -->
+            <div id="harvestContainer" class="relative flex-1 w-full max-w-3xl my-2 bg-sky-100/70 backdrop-blur-xs rounded-3xl border-4 border-white shadow-xl overflow-hidden">
+                <canvas id="harvestCanvas"></canvas>
+            </div>
+
+            <!-- Kontrol Tombol Kiri / Kanan Besar di Bawah -->
+            <div class="flex items-center justify-center gap-8 sm:gap-14 pb-1">
+                <button id="btnHarvestLeft" class="kid-btn bg-emerald-500 hover:bg-emerald-400 text-white border-4 border-white rounded-3xl w-24 h-14 sm:w-32 sm:h-16 flex items-center justify-center">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button id="btnHarvestRight" class="kid-btn bg-emerald-500 hover:bg-emerald-400 text-white border-4 border-white rounded-3xl w-24 h-14 sm:w-32 sm:h-16 flex items-center justify-center">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 4. MODE 3: SUSUN KATA (HURUF KECIL) ==================== -->
+        <section id="screenWords" class="hidden w-full h-full flex flex-col items-center justify-between py-1">
+            <!-- Judul Kecil -->
+            <div class="bg-white/95 border-4 border-sky-400 rounded-full px-5 py-1.5 shadow-sm flex items-center gap-2">
+                <span class="text-base sm:text-xl font-bold text-sky-900">susun kata petani</span>
+                <span id="wordProgressBadge" class="bg-sky-400 text-white font-bold px-3 py-0.5 rounded-full text-sm">1 / 8</span>
+            </div>
+
+            <!-- Kartu Gambar Objek + Tombol Dengar Kata -->
+            <div class="flex flex-col items-center justify-center bg-white/95 border-4 border-sky-300 rounded-3xl p-4 sm:p-6 shadow-xl my-1">
+                <div id="wordIllustration" class="w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center bounce-idle">
+                    <!-- Gambar SVG Kartun Objek di-render lewat JS -->
+                </div>
+                <button onclick="speakCurrentWord()" class="mt-2 kid-btn bg-amber-300 hover:bg-amber-200 text-amber-950 font-bold text-base sm:text-lg px-4 py-1 rounded-full border-2 border-amber-500 flex items-center gap-1.5">
+                    <span>🔊</span>
+                    <span id="wordHintLabel">dengar kata</span>
+                </button>
+            </div>
+
+            <!-- Kotak Target Huruf (Lowercase) -->
+            <div id="wordTargetSlots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 my-1">
+                <!-- Kotak Kosong Huruf Kecil di-render lewat JS -->
+            </div>
+
+            <!-- Pilihan Kartu Huruf Acak (Lowercase) -->
+            <div id="wordLetterBank" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 pb-2 max-w-xl">
+                <!-- Tombol Huruf Kecil Acak di-render lewat JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL PERAYAAN KEMENANGAN RAMAH ANAK ==================== -->
+    <div id="celebrationModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="pop-in bg-white border-8 border-amber-400 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl flex flex-col items-center gap-4">
+            <div class="text-6xl sm:text-7xl animate-bounce">🌟🎉🌟</div>
+            <h2 id="celebrationTitle" class="text-3xl sm:text-4xl font-bold text-amber-600">hebat sekali!</h2>
+            <p id="celebrationSubtitle" class="text-lg sm:text-xl font-semibold text-gray-700">kamu dapat bintang!</p>
+            <button id="btnNextRound" onclick="handleNextRound()" class="kid-btn w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-2xl py-3.5 rounded-2xl border-4 border-emerald-200 mt-2">
+                lanjut main ▶
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT LOGIKA PERMAINAN & AUDIO ==================== -->
+    <script>
+        /* =========================================================================
+           1. SISTEM AUDIO INTERAKTIF (WEB AUDIO API + SPEECH SYNTHESIS ID-ID)
+           ========================================================================= */
+        let audioCtx = null;
+        let isMuted = false;
+        let lastInstructionText = "Halo Petani Cilik! Ayo pilih permainan yang kamu suka!";
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('iconSoundOn').classList.toggle('hidden', isMuted);
+            document.getElementById('iconSoundOff').classList.toggle('hidden', !isMuted);
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            } else if (!isMuted) {
+                playTone(523.25, 'sine', 0.12);
+            }
+        }
+
+        // Efek suara sintetis ceria tanpa file eksternal
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(0.22, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // Abaikan jika browser memblokir sebelum interaksi
+            }
+        }
+
+        const SFX = {
+            click: () => playTone(587.33, 'sine', 0.1),
+            step: () => {
+                playTone(330, 'triangle', 0.08);
+                playTone(440, 'triangle', 0.08, 0.05);
+            },
+            pop: () => {
+                playTone(523.25, 'sine', 0.1);
+                playTone(783.99, 'sine', 0.15, 0.07);
+            },
+            oops: () => {
+                playTone(260, 'triangle', 0.14);
+                playTone(210, 'triangle', 0.18, 0.1);
+            },
+            win: () => {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => playTone(n, 'triangle', 0.22, idx * 0.11));
+            }
+        };
+
+        // Suara Pemandu Bahasa Indonesia (Ramah Anak)
+        function speak(text) {
+            lastInstructionText = text;
+            if (isMuted) return;
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'id-ID';
+                    utterance.rate = 0.92; // Sedikit lebih lambat agar jelas untuk anak 4-5 tahun
+                    utterance.pitch = 1.25; // Nada ramah & ceria
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    SFX.pop();
+                }
+            }
+        }
+
+        function repeatInstruction() {
+            SFX.click();
+            speak(lastInstructionText);
+        }
+
+        /* =========================================================================
+           2. MANAJEMEN NAVIGASI & BINTANG
+           ========================================================================= */
+        let totalStars = 0;
+        let currentMode = 'menu';
+
+        function addStars(amount = 1) {
+            totalStars += amount;
+            const el = document.getElementById('totalStarsDisplay');
+            el.textContent = totalStars;
+            el.parentElement.classList.add('scale-110');
+            setTimeout(() => el.parentElement.classList.remove('scale-110'), 250);
+        }
+
+        function showScreen(screenId) {
+            ['screenMenu', 'screenMaze', 'screenHarvest', 'screenWords'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            document.getElementById('btnHome').classList.toggle('hidden', screenId === 'screenMenu');
+        }
+
+        function goHome() {
+            SFX.click();
+            stopHarvestGame();
+            closeCelebration();
+            currentMode = 'menu';
+            showScreen('screenMenu');
+            speak("Ayo pilih permainan yang kamu suka!");
+        }
+
+        function startGame(mode) {
+            initAudio();
+            SFX.pop();
+            currentMode = mode;
+            if (mode === 'maze') {
+                showScreen('screenMaze');
+                initMazeLevel(mazeLevelIndex);
+            } else if (mode === 'harvest') {
+                showScreen('screenHarvest');
+                startHarvestGame();
+            } else if (mode === 'words') {
+                showScreen('screenWords');
+                initWordLevel(wordLevelIndex);
+            }
+        }
+
+        // Efek Konfeti Perayaan
+        function spawnConfetti() {
+            const colors = ['#FF5252', '#FFCA28', '#66BB6A', '#42A5F5', '#AB47BC', '#FF7043'];
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3000);
+            }
+        }
+
+        function openCelebration(title, subtitle) {
+            SFX.win();
+            spawnConfetti();
+            document.getElementById('celebrationTitle').textContent = title;
+            document.getElementById('celebrationSubtitle').textContent = subtitle;
+            document.getElementById('celebrationModal').classList.remove('hidden');
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebrationModal').classList.add('hidden');
+        }
+
+        function handleNextRound() {
+            SFX.pop();
+            closeCelebration();
+            if (currentMode === 'maze') {
+                mazeLevelIndex = (mazeLevelIndex + 1) % MAZE_LEVELS.length;
+                initMazeLevel(mazeLevelIndex);
+            } else if (currentMode === 'harvest') {
+                startHarvestGame();
+            } else if (currentMode === 'words') {
+                wordLevelIndex = (wordLevelIndex + 1) % WORD_LIST.length;
+                initWordLevel(wordLevelIndex);
+            }
+        }
+
+        /* =========================================================================
+           3. MODE 1: LABIRIN KEBUN (MAZE GAME RAMAH BALITA)
+           ========================================================================= */
+        // 0 = Jalan Tanah Lebar, 1 = Semak/Pagar Kebun, 2 = Posisi Awal Petani, 3 = Kebun Sayuran Tujuan
+        const MAZE_LEVELS = [
+            // Level 1: Grid 5x5 sangat mudah & jelas
+            [
+                [2, 0, 0, 1, 1],
+                [1, 1, 0, 1, 1],
+                [1, 0, 0, 0, 1],
+                [1, 0, 1, 0, 0],
+                [1, 1, 1, 1, 3]
+            ],
+            // Level 2: Grid 5x5 berliku lembut
+            [
+                [2, 1, 0, 0, 0],
+                [0, 1, 0, 1, 0],
+                [0, 0, 0, 1, 0],
+                [1, 1, 1, 1, 0],
+                [1, 3, 0, 0, 0]
+            ],
+            // Level 3: Grid 6x6 petualangan kebun
+            [
+                [2, 0, 1, 0, 0, 0],
+                [1, 0, 1, 0, 1, 0],
+                [0, 0, 0, 0, 1, 0],
+                [0, 1, 1, 1, 1, 0],
+                [0, 0, 0, 1, 3, 0],
+                [1, 1, 0, 0, 0, 1]
+            ],
+            // Level 4: Grid 6x6 jalan memutar seru
+            [
+                [1, 1, 0, 0, 0, 2],
+                [0, 0, 0, 1, 1, 1],
+                [0, 1, 1, 1, 0, 0],
+                [0, 0, 0, 0, 0, 1],
+                [1, 1, 1, 1, 0, 0],
+                [3, 0, 0, 0, 0, 1]
+            ]
+        ];
+
+        let mazeLevelIndex = 0;
+        let farmerPos = { x: 0, y: 0 };
+        let goalPos = { x: 4, y: 4 };
+        let currentMaze = [];
+        let mazeCompleted = false;
+
+        function initMazeLevel(idx) {
+            mazeCompleted = false;
+            currentMaze = MAZE_LEVELS[idx];
+            document.getElementById('mazeLevelBadge').textContent = `Level ${idx + 1}`;
+
+            for (let y = 0; y < currentMaze.length; y++) {
+                for (let x = 0; x < currentMaze[y].length; x++) {
+                    if (currentMaze[y][x] === 2) farmerPos = { x, y };
+                    if (currentMaze[y][x] === 3) goalPos = { x, y };
+                }
+            }
+            renderMaze();
+            speak(`Labirin level ${idx + 1}. Bantu Pak Petani berjalan menuju kebun wortel!`);
+        }
+
+        function renderMaze() {
+            const container = document.getElementById('mazeGridContainer');
+            const size = currentMaze.length;
+            container.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            container.innerHTML = '';
+
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const cellVal = currentMaze[y][x];
+                    const cell = document.createElement('div');
+                    const isFarmer = (farmerPos.x === x && farmerPos.y === y);
+                    const isGoal = (goalPos.x === x && goalPos.y === y);
+
+                    // Styling petak jalan tanah vs semak hijau
+                    if (cellVal === 1) {
+                        cell.className = 'bg-emerald-800/80 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-inner border-2 border-emerald-700';
+                        cell.innerHTML = `<span class="text-xl sm:text-3xl select-none">🌳</span>`;
+                    } else {
+                        cell.className = 'bg-amber-200 hover:bg-amber-100 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm border-2 border-amber-300 cursor-pointer transition-transform active:scale-95';
+                        // Klik langsung pada petak di sebelah Pak Petani untuk bergerak
+                        cell.onclick = () => {
+                            const dx = x - farmerPos.x;
+                            const dy = y - farmerPos.y;
+                            if (Math.abs(dx) + Math.abs(dy) === 1) {
+                                moveFarmer(dx, dy);
+                            }
+                        };
+                    }
+
+                    if (isFarmer) {
+                        cell.innerHTML = `
+                            <div class="w-4/5 h-4/5 flex items-center justify-center pop-in">
+                                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+                                    <circle cx="50" cy="58" r="28" fill="#FFCCBC"/>
+                                    <circle cx="40" cy="55" r="4" fill="#3E2723"/>
+                                    <circle cx="60" cy="55" r="4" fill="#3E2723"/>
+                                    <path d="M40 67 Q50 77 60 67" stroke="#3E2723" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                    <ellipse cx="50" cy="36" rx="44" ry="11" fill="#FBC02D"/>
+                                    <path d="M24 36 C24 14 76 14 76 36 Z" fill="#FDD835"/>
+                                </svg>
+                            </div>`;
+                    } else if (isGoal) {
+                        cell.innerHTML = `<span class="text-2xl sm:text-4xl bounce-idle">🥕</span>`;
+                    }
+
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        function moveFarmer(dx, dy) {
+            if (mazeCompleted || currentMode !== 'maze') return;
+            const nx = farmerPos.x + dx;
+            const ny = farmerPos.y + dy;
+
+            if (ny >= 0 && ny < currentMaze.length && nx >= 0 && nx < currentMaze[0].length) {
+                if (currentMaze[ny][nx] !== 1) {
+                    farmerPos = { x: nx, y: ny };
+                    SFX.step();
+                    renderMaze();
+
+                    // Cek apakah sampai di tujuan
+                    if (nx === goalPos.x && ny === goalPos.y) {
+                        mazeCompleted = true;
+                        addStars(1);
+                        speak("Hore! Pak Petani berhasil sampai di kebun wortel!");
+                        setTimeout(() => {
+                            openCelebration("hore sampai!", "pak petani berhasil panen wortel!");
+                        }, 300);
+                    }
+                    return;
+                }
+            }
+            // Jika menabrak pohon, bunyi lembut tanpa hukuman
+            SFX.oops();
+        }
+
+        // Dukungan Usap (Swipe) pada area Labirin
+        let touchStartX = 0, touchStartY = 0;
+        const mazeArea = document.getElementById('screenMaze');
+        mazeArea.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        mazeArea.addEventListener('touchend', e => {
+            if (currentMode !== 'maze') return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    moveFarmer(dx > 0 ? 1 : -1, 0);
+                } else {
+                    moveFarmer(0, dy > 0 ? 1 : -1);
+                }
+            }
+        }, { passive: true });
+
+        /* =========================================================================
+           4. MODE 2: PANEN SAYUR (CATCH / HARVEST GAME)
+           ========================================================================= */
+        const harvestCanvas = document.getElementById('harvestCanvas');
+        const hCtx = harvestCanvas.getContext('2d');
+        let harvestAnimId = null;
+        let harvestScore = 0;
+        const HARVEST_TARGET = 10;
+        let basketX = 0.5; // Posisi relatif 0..1
+        let fallingItems = [];
+        let floatingTexts = [];
+        let lastSpawnTime = 0;
+        let moveLeftHeld = false;
+        let moveRightHeld = false;
+
+        function resizeHarvestCanvas() {
+            const container = document.getElementById('harvestContainer');
+            if (!container) return;
+            harvestCanvas.width = container.clientWidth;
+            harvestCanvas.height = container.clientHeight;
+        }
+
+        function startHarvestGame() {
+            harvestScore = 0;
+            fallingItems = [];
+            floatingTexts = [];
+            basketX = 0.5;
+            updateHarvestUI();
+            resizeHarvestCanvas();
+            speak("Ayo tangkap sepuluh sayur segar ke dalam keranjang!");
+
+            if (harvestAnimId) cancelAnimationFrame(harvestAnimId);
+            lastSpawnTime = performance.now();
+            harvestLoop(lastSpawnTime);
+        }
+
+        function stopHarvestGame() {
+            if (harvestAnimId) {
+                cancelAnimationFrame(harvestAnimId);
+                harvestAnimId = null;
+            }
+        }
+
+        function updateHarvestUI() {
+            const pct = Math.min(100, (harvestScore / HARVEST_TARGET) * 100);
+            document.getElementById('harvestProgressBar').style.width = pct + '%';
+            document.getElementById('harvestCountText').textContent = `${harvestScore} / ${HARVEST_TARGET}`;
+        }
+
+        function spawnFallingItem() {
+            const types = [
+                { kind: 'carrot', emoji: '🥕', isGood: true },
+                { kind: 'tomato', emoji: '🍅', isGood: true },
+                { kind: 'rice', emoji: '🌾', isGood: true },
+                { kind: 'corn', emoji: '🌽', isGood: true },
+                { kind: 'rock', emoji: '🪨', isGood: false }
+            ];
+            // 80% sayur baik, 20% batu kecil
+            const pick = Math.random() < 0.8
+                ? types[Math.floor(Math.random() * 4)]
+                : types[4];
+
+            fallingItems.push({
+                x: 0.1 + Math.random() * 0.8,
+                y: -40,
+                speed: (harvestCanvas.height * 0.24) + Math.random() * 45, // Kecepatan ramah anak TK
+                emoji: pick.emoji,
+                isGood: pick.isGood,
+                rotation: (Math.random() - 0.5) * 0.4
+            });
+        }
+
+        function harvestLoop(now) {
+            if (currentMode !== 'harvest') return;
+            const dt = Math.min(0.05, (now - lastSpawnTime) / 1000);
+            lastSpawnTime = now;
+
+            // Gerakkan keranjang lewat tombol tahan
+            if (moveLeftHeld) basketX = Math.max(0.1, basketX - 0.85 * dt);
+            if (moveRightHeld) basketX = Math.min(0.9, basketX + 0.85 * dt);
+
+            // Munculkan sayur secara berkala
+            if (fallingItems.length < 4 && Math.random() < 0.03) {
+                spawnFallingItem();
+            }
+
+            // Bersihkan Canvas
+            hCtx.clearRect(0, 0, harvestCanvas.width, harvestCanvas.height);
+
+            // Gambar Tanah Rumput di Bawah
+            const groundH = 36;
+            hCtx.fillStyle = '#66BB6A';
+            hCtx.fillRect(0, harvestCanvas.height - groundH, harvestCanvas.width, groundH);
+
+            // Gambar Keranjang & Pak Petani
+            const bx = basketX * harvestCanvas.width;
+            const by = harvestCanvas.height - groundH - 38;
+            const basketW = Math.min(115, harvestCanvas.width * 0.24);
+            const basketH = 52;
+
+            // Kepala Petani di belakang keranjang
+            hCtx.fillStyle = '#FFCCBC';
+            hCtx.beginPath();
+            hCtx.arc(bx, by - 16, 22, 0, Math.PI * 2);
+            hCtx.fill();
+            // Topi Jerami
+            hCtx.fillStyle = '#FDD835';
+            hCtx.beginPath();
+            hCtx.ellipse(bx, by - 30, 34, 9, 0, 0, Math.PI * 2);
+            hCtx.fill();
+
+            // Keranjang Anyaman
+            hCtx.fillStyle = '#A1887F';
+            hCtx.strokeStyle = '#5D4037';
+            hCtx.lineWidth = 4;
+            hCtx.beginPath();
+            hCtx.moveTo(bx - basketW / 2, by);
+            hCtx.lineTo(bx + basketW / 2, by);
+            hCtx.lineTo(bx + basketW / 2.6, by + basketH);
+            hCtx.lineTo(bx - basketW / 2.6, by + basketH);
+            hCtx.closePath();
+            hCtx.fill();
+            hCtx.stroke();
+
+            // Update & Gambar Item Jatuh
+            const fontSize = Math.min(48, harvestCanvas.width * 0.11);
+            hCtx.font = `${fontSize}px Fredoka, sans-serif`;
+            hCtx.textAlign = 'center';
+            hCtx.textBaseline = 'middle';
+
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.y += item.speed * dt;
+                const ix = item.x * harvestCanvas.width;
+
+                hCtx.fillText(item.emoji, ix, item.y);
+
+                // Deteksi Tangkapan Keranjang
+                if (item.y >= by - 10 && item.y <= by + basketH && Math.abs(ix - bx) < basketW * 0.6) {
+                    fallingItems.splice(i, 1);
+                    if (item.isGood) {
+                        SFX.pop();
+                        harvestScore++;
+                        updateHarvestUI();
+                        floatingTexts.push({ text: '+1 ⭐', x: ix, y: by - 20, alpha: 1, color: '#2E7D32' });
+
+                        if (harvestScore >= HARVEST_TARGET) {
+                            addStars(1);
+                            speak("Wah hebat! Keranjang penuh dengan sayuran segar!");
+                            openCelebration("panen melimpah!", "kamu berhasil mengumpulkan 10 sayur!");
+                            return;
+                        }
+                    } else {
+                        // Batu kecil: reaksi lucu "ups!" tanpa game over
+                        SFX.oops();
+                        floatingTexts.push({ text: 'ups! batu', x: ix, y: by - 20, alpha: 1, color: '#D84315' });
+                    }
+                    continue;
+                }
+
+                // Hapus jika melewati bawah layar
+                if (item.y > harvestCanvas.height + 40) {
+                    fallingItems.splice(i, 1);
+                }
+            }
+
+            // Efek Teks Mengambang (+1 / ups!)
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 45 * dt;
+                ft.alpha -= 1.2 * dt;
+                if (ft.alpha <= 0) {
+                    floatingTexts.splice(i, 1);
+                    continue;
+                }
+                hCtx.globalAlpha = ft.alpha;
+                hCtx.font = 'bold 24px Fredoka, sans-serif';
+                hCtx.fillStyle = ft.color;
+                hCtx.fillText(ft.text, ft.x, ft.y);
+                hCtx.globalAlpha = 1;
+            }
+
+            harvestAnimId = requestAnimationFrame(harvestLoop);
+        }
+
+        // Kontrol Geser Jari / Mouse di Canvas Panen
+        function updateBasketPointer(clientX) {
+            const rect = harvestCanvas.getBoundingClientRect();
+            const rel = (clientX - rect.left) / rect.width;
+            basketX = Math.max(0.1, Math.min(0.9, rel));
+        }
+
+        harvestCanvas.addEventListener('pointerdown', e => {
+            updateBasketPointer(e.clientX);
+        });
+        harvestCanvas.addEventListener('pointermove', e => {
+            if (e.buttons > 0 || e.pointerType === 'touch') {
+                updateBasketPointer(e.clientX);
+            }
+        });
+
+        // Tombol Kiri / Kanan di Bawah Layar Panen
+        const btnHLeft = document.getElementById('btnHarvestLeft');
+        const btnHRight = document.getElementById('btnHarvestRight');
+        btnHLeft.addEventListener('pointerdown', () => { moveLeftHeld = true; SFX.click(); });
+        btnHLeft.addEventListener('pointerup', () => moveLeftHeld = false);
+        btnHLeft.addEventListener('pointerleave', () => moveLeftHeld = false);
+
+        btnHRight.addEventListener('pointerdown', () => { moveRightHeld = true; SFX.click(); });
+        btnHRight.addEventListener('pointerup', () => moveRightHeld = false);
+        btnHRight.addEventListener('pointerleave', () => moveRightHeld = false);
+
+        /* =========================================================================
+           5. MODE 3: SUSUN KATA (HURUF KECIL SEMUA / LOWERCASE)
+           ========================================================================= */
+        const WORD_LIST = [
+            {
+                word: 'padi',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <path d="M60 105 Q55 60 35 25" stroke="#8BC34A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M60 105 Q65 60 85 25" stroke="#8BC34A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="38" cy="30" rx="8" ry="13" transform="rotate(-30 38 30)" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+                        <ellipse cx="46" cy="46" rx="8" ry="13" transform="rotate(-25 46 46)" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+                        <ellipse cx="82" cy="30" rx="8" ry="13" transform="rotate(30 82 30)" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+                        <ellipse cx="74" cy="46" rx="8" ry="13" transform="rotate(25 74 46)" fill="#FDD835" stroke="#F57F17" stroke-width="2"/>
+                        <ellipse cx="60" cy="24" rx="8" ry="14" fill="#FFCA28" stroke="#F57F17" stroke-width="2"/>
+                      </svg>`
+            },
+            {
+                word: 'sapi',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <ellipse cx="26" cy="46" rx="14" ry="8" fill="#F5F5F5" stroke="#424242" stroke-width="3"/>
+                        <ellipse cx="94" cy="46" rx="14" ry="8" fill="#F5F5F5" stroke="#424242" stroke-width="3"/>
+                        <path d="M38 32 Q32 16 44 24" stroke="#FFB300" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <path d="M82 32 Q88 16 76 24" stroke="#FFB300" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <rect x="30" y="30" width="60" height="68" rx="28" fill="#FFFFFF" stroke="#424242" stroke-width="3"/>
+                        <circle cx="44" cy="44" r="10" fill="#424242"/>
+                        <circle cx="46" cy="52" r="4" fill="#212121"/>
+                        <circle cx="74" cy="52" r="4" fill="#212121"/>
+                        <rect x="36" y="66" width="48" height="28" rx="14" fill="#FFAB91" stroke="#E64A19" stroke-width="2.5"/>
+                        <circle cx="50" cy="79" r="3.5" fill="#5D4037"/>
+                        <circle cx="70" cy="79" r="3.5" fill="#5D4037"/>
+                      </svg>`
+            },
+            {
+                word: 'topi',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <ellipse cx="60" cy="76" rx="52" ry="16" fill="#FBC02D" stroke="#F57F17" stroke-width="3"/>
+                        <path d="M30 76 C30 34 90 34 90 76 Z" fill="#FDD835" stroke="#F57F17" stroke-width="3"/>
+                        <rect x="31" y="64" width="58" height="9" rx="3" fill="#E53935"/>
+                      </svg>`
+            },
+            {
+                word: 'air',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <path d="M60 18 C60 18 26 60 26 82 C26 101 41 112 60 112 C79 112 94 101 94 82 C94 60 60 18 60 18 Z" fill="#29B6F6" stroke="#0288D1" stroke-width="3"/>
+                        <path d="M44 74 Q42 90 54 96" stroke="#E1F5FE" stroke-width="5" fill="none" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                word: 'kebun',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <rect x="14" y="74" width="92" height="28" rx="12" fill="#8D6E63" stroke="#5D4037" stroke-width="3"/>
+                        <path d="M36 74 L36 48" stroke="#43A047" stroke-width="5" stroke-linecap="round"/>
+                        <ellipse cx="28" cy="54" rx="10" ry="6" fill="#66BB6A"/>
+                        <ellipse cx="44" cy="48" rx="10" ry="6" fill="#66BB6A"/>
+                        <path d="M84 74 L84 44" stroke="#43A047" stroke-width="5" stroke-linecap="round"/>
+                        <circle cx="84" cy="36" r="12" fill="#FFCA28"/>
+                        <circle cx="84" cy="36" r="5" fill="#795548"/>
+                      </svg>`
+            },
+            {
+                word: 'tanam',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <path d="M26 70 L94 70 L84 106 L36 106 Z" fill="#D84315" stroke="#BF360C" stroke-width="3"/>
+                        <rect x="22" y="62" width="76" height="12" rx="5" fill="#FF7043" stroke="#BF360C" stroke-width="3"/>
+                        <path d="M60 62 L60 32" stroke="#43A047" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M60 44 Q38 30 34 46 Q48 54 60 44" fill="#66BB6A" stroke="#2E7D32" stroke-width="2"/>
+                        <path d="M60 38 Q82 24 86 40 Q72 48 60 38" fill="#66BB6A" stroke="#2E7D32" stroke-width="2"/>
+                      </svg>`
+            },
+            {
+                word: 'wortel',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <path d="M60 34 L48 14 M60 34 L60 10 M60 34 L72 14" stroke="#43A047" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M38 38 C38 28 82 28 82 38 L64 106 C62 112 58 112 56 106 Z" fill="#FF7043" stroke="#E64A19" stroke-width="3"/>
+                        <line x1="48" y1="54" x2="62" y2="54" stroke="#E64A19" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="56" y1="74" x2="68" y2="74" stroke="#E64A19" stroke-width="3" stroke-linecap="round"/>
+                      </svg>`
+            },
+            {
+                word: 'cangkul',
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full">
+                        <rect x="54" y="22" width="12" height="86" rx="6" transform="rotate(25 60 65)" fill="#A1887F" stroke="#5D4037" stroke-width="3"/>
+                        <path d="M32 34 L82 20 L86 38 L38 48 Z" fill="#78909C" stroke="#37474F" stroke-width="3" stroke-linejoin="round"/>
+                      </svg>`
+            }
+        ];
+
+        let wordLevelIndex = 0;
+        let currentWordObj = null;
+        let filledCount = 0;
+        let letterPool = [];
+
+        function initWordLevel(idx) {
+            currentWordObj = WORD_LIST[idx];
+            filledCount = 0;
+            document.getElementById('wordProgressBadge').textContent = `${idx + 1} / ${WORD_LIST.length}`;
+            document.getElementById('wordIllustration').innerHTML = currentWordObj.svg;
+
+            // Buat array huruf kecil acak dari kata target
+            const chars = currentWordObj.word.toLowerCase().split('');
+            letterPool = chars.map((ch, i) => ({ id: i, char: ch, used: false }));
+            // Acak urutan kartu huruf
+            for (let i = letterPool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [letterPool[i], letterPool[j]] = [letterPool[j], letterPool[i]];
+            }
+
+            renderWordGame();
+            speak(`Ayo susun kata: ${currentWordObj.word}`);
+        }
+
+        function speakCurrentWord() {
+            SFX.click();
+            if (currentWordObj) {
+                speak(currentWordObj.word);
+            }
+        }
+
+        function renderWordGame() {
+            const targetContainer = document.getElementById('wordTargetSlots');
+            const bankContainer = document.getElementById('wordLetterBank');
+            targetContainer.innerHTML = '';
+            bankContainer.innerHTML = '';
+
+            const targetChars = currentWordObj.word.toLowerCase().split('');
+
+            // Render Kotak Target Kosong / Terisi (Huruf Kecil)
+            targetChars.forEach((ch, idx) => {
+                const slot = document.createElement('div');
+                const isFilled = idx < filledCount;
+                slot.className = isFilled
+                    ? 'pop-in w-13 h-14 sm:w-16 sm:h-18 bg-emerald-400 text-white border-4 border-white rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-bold shadow-md lowercase'
+                    : 'w-13 h-14 sm:w-16 sm:h-18 bg-white/80 text-sky-300 border-4 border-dashed border-sky-400 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-bold lowercase';
+                // Tampilkan bayangan tipis huruf sebagai bantuan visual ramah anak TK
+                slot.textContent = isFilled ? ch : ch;
+                if (!isFilled) {
+                    slot.style.color = 'rgba(2, 136, 209, 0.22)';
+                }
+                targetContainer.appendChild(slot);
+            });
+
+            // Render Pilihan Kartu Huruf Acak (Huruf Kecil)
+            const cardColors = [
+                'bg-amber-400 border-amber-200 text-amber-950',
+                'bg-sky-400 border-sky-200 text-white',
+                'bg-rose-400 border-rose-200 text-white',
+                'bg-purple-400 border-purple-200 text-white',
+                'bg-orange-400 border-orange-200 text-white'
+            ];
+
+            letterPool.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                if (item.used) {
+                    btn.className = 'w-14 h-14 sm:w-18 sm:h-18 rounded-2xl bg-gray-200/50 border-2 border-gray-300 opacity-30 pointer-events-none';
+                    btn.textContent = '';
+                } else {
+                    const colorClass = cardColors[idx % cardColors.length];
+                    btn.className = `kid-btn ${colorClass} w-14 h-14 sm:w-18 sm:h-18 rounded-2xl border-4 flex items-center justify-center text-3xl sm:text-4xl font-bold lowercase`;
+                    btn.textContent = item.char;
+                    btn.onclick = () => handleLetterPick(item, btn);
+                }
+                bankContainer.appendChild(btn);
+            });
+        }
+
+        function handleLetterPick(item, btnEl) {
+            const expectedChar = currentWordObj.word.toLowerCase()[filledCount];
+            if (item.char === expectedChar) {
+                SFX.pop();
+                speak(item.char);
+                item.used = true;
+                filledCount++;
+                renderWordGame();
+
+                // Jika seluruh huruf tersusun
+                if (filledCount === currentWordObj.word.length) {
+                    addStars(1);
+                    setTimeout(() => {
+                        speak(`Hebat! Ini kata ${currentWordObj.word}!`);
+                        openCelebration(`kata "${currentWordObj.word}"!`, "kamu pintar menyusun huruf!");
+                    }, 450);
+                }
+            } else {
+                // Jika huruf belum tepat, kartu bergoyang lembut tanpa hukuman
+                SFX.oops();
+                btnEl.classList.remove('shake-gentle');
+                void btnEl.offsetWidth; // trigger reflow
+                btnEl.classList.add('shake-gentle');
+            }
+        }
+
+        /* =========================================================================
+           6. DUKUNGAN KEYBOARD & RESIZE LAYAR
+           ========================================================================= */
+        window.addEventListener('keydown', e => {
+            if (currentMode === 'maze') {
+                if (e.key === 'ArrowUp' || e.key === 'w') moveFarmer(0, -1);
+                if (e.key === 'ArrowDown' || e.key === 's') moveFarmer(0, 1);
+                if (e.key === 'ArrowLeft' || e.key === 'a') moveFarmer(-1, 0);
+                if (e.key === 'ArrowRight' || e.key === 'd') moveFarmer(1, 0);
+            } else if (currentMode === 'harvest') {
+                if (e.key === 'ArrowLeft' || e.key === 'a') moveLeftHeld = true;
+                if (e.key === 'ArrowRight' || e.key === 'd') moveRightHeld = true;
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') moveLeftHeld = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') moveRightHeld = false;
+        });
+
+        window.addEventListener('resize', () => {
+            if (currentMode === 'harvest') resizeHarvestCanvas();
+        });
+    </script>
+</body>
+</html>
